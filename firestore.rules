@@ -1,0 +1,522 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(val) {
+      return val is string && val.size() >= 1 && val.size() <= 64 && val.matches('^[a-z0-9_\\-]+$');
+    }
+
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 5
+        && val.size() <= 160
+        && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && (
+          request.auth.token.email.lower() == 'syswebcosmg@gmail.com'
+          || exists(/databases/$(database)/documents/admin_whitelist/$(request.auth.token.email.lower()))
+        );
+    }
+
+    function isStringBounded(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isMapList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is map);
+    }
+
+    // Entity validators
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll([
+          'name', 'shortName', 'role', 'city', 'heroKicker', 'heroTitle',
+          'heroDescription', 'portraitUrl', 'portraitAlt', 'aboutParagraphs',
+          'teachingHistory', 'educationHistory', 'metrics', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'shortName', 'role', 'city', 'heroKicker', 'heroTitle',
+          'heroDescription', 'portraitUrl', 'portraitAlt', 'aboutParagraphs',
+          'teachingHistory', 'educationHistory', 'metrics', 'updatedAt'
+        ])
+        && isStringBounded(data.name, 2, 150)
+        && isStringBounded(data.shortName, 2, 80)
+        && isStringBounded(data.role, 2, 220)
+        && isStringBounded(data.city, 2, 120)
+        && isStringBounded(data.heroKicker, 2, 220)
+        && isStringBounded(data.heroTitle, 2, 260)
+        && isStringBounded(data.heroDescription, 2, 4000)
+        && isStringBounded(data.portraitUrl, 1, 250000)
+        && isStringBounded(data.portraitAlt, 2, 260)
+        && isStringList(data.aboutParagraphs, 10)
+        && isMapList(data.teachingHistory, 20)
+        && isMapList(data.educationHistory, 20)
+        && isMapList(data.metrics, 12)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidTeachingActivity(data, activityId) {
+      return data.keys().hasAll([
+          'id', 'title', 'category', 'partner', 'date', 'location',
+          'participants', 'summary', 'outcomes', 'syllabusHighlights',
+          'imageUrl', 'imageAlt', 'featured', 'linkedCourseId', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'category', 'partner', 'date', 'location',
+          'participants', 'summary', 'outcomes', 'syllabusHighlights',
+          'imageUrl', 'imageAlt', 'featured', 'linkedCourseId', 'sortOrder', 'updatedAt'
+        ])
+        && data.id == activityId
+        && isValidId(data.id)
+        && isStringBounded(data.title, 2, 220)
+        && data.category in ['Perkuliahan', 'Pelatihan Khusus', 'Bootcamp', 'Lokakarya', 'Mentoring']
+        && isStringBounded(data.partner, 2, 160)
+        && isStringBounded(data.date, 2, 80)
+        && isStringBounded(data.location, 2, 120)
+        && isStringBounded(data.participants, 1, 120)
+        && isStringBounded(data.summary, 2, 6000)
+        && isStringList(data.outcomes, 15)
+        && isStringList(data.syllabusHighlights, 15)
+        && isStringBounded(data.imageUrl, 1, 500)
+        && isStringBounded(data.imageAlt, 2, 260)
+        && data.featured is bool
+        && isStringBounded(data.linkedCourseId, 0, 128)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPortfolioProject(data, projectId) {
+      return data.keys().hasAll([
+          'id', 'title', 'client', 'sector', 'year', 'role', 'summary',
+          'techStack', 'keyFeatures', 'impactMetrics', 'visualVariant',
+          'featured', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'client', 'sector', 'year', 'role', 'summary',
+          'techStack', 'keyFeatures', 'impactMetrics', 'visualVariant',
+          'featured', 'sortOrder', 'updatedAt'
+        ])
+        && data.id == projectId
+        && isValidId(data.id)
+        && isStringBounded(data.title, 2, 220)
+        && isStringBounded(data.client, 2, 160)
+        && data.sector in ['ERP, HRM & Pendidikan', 'Konstruksi & Properti', 'Publikasi & Hospitality', 'Retail & PoS']
+        && isStringBounded(data.year, 2, 30)
+        && isStringBounded(data.role, 2, 160)
+        && isStringBounded(data.summary, 2, 6000)
+        && isStringList(data.techStack, 20)
+        && isStringList(data.keyFeatures, 20)
+        && isStringList(data.impactMetrics, 15)
+        && data.visualVariant in ['hrm', 'erp', 'construction', 'property', 'hotel', 'journal', 'pos']
+        && data.featured is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCurriculumPillar(data, pillarId) {
+      return data.keys().hasAll([
+          'id', 'number', 'title', 'subtitle', 'description',
+          'topics', 'linkedCourseId', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'number', 'title', 'subtitle', 'description',
+          'topics', 'linkedCourseId', 'sortOrder', 'updatedAt'
+        ])
+        && data.id == pillarId
+        && isValidId(data.id)
+        && isStringBounded(data.number, 1, 10)
+        && isStringBounded(data.title, 2, 200)
+        && isStringBounded(data.subtitle, 2, 320)
+        && isStringBounded(data.description, 2, 6000)
+        && isStringList(data.topics, 15)
+        && isStringBounded(data.linkedCourseId, 0, 128)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidTestimonial(data, testimonialId) {
+      return data.keys().hasAll([
+          'id', 'quote', 'authorName', 'authorRole',
+          'organization', 'outcomeMetric', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'quote', 'authorName', 'authorRole',
+          'organization', 'outcomeMetric', 'sortOrder', 'updatedAt'
+        ])
+        && data.id == testimonialId
+        && isValidId(data.id)
+        && isStringBounded(data.quote, 5, 4000)
+        && isStringBounded(data.authorName, 2, 120)
+        && isStringBounded(data.authorRole, 2, 160)
+        && isStringBounded(data.organization, 2, 160)
+        && isStringBounded(data.outcomeMetric, 2, 220)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidLMSCourse(data, courseId) {
+      return data.keys().hasAll([
+          'id', 'code', 'campusScope', 'title', 'level', 'totalDuration', 'instructorNote',
+          'description', 'coverImage', 'coverAlt', 'lessons', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'code', 'campusScope', 'title', 'level', 'totalDuration', 'instructorNote',
+          'description', 'coverImage', 'coverAlt', 'lessons', 'sortOrder', 'updatedAt'
+        ])
+        && data.id == courseId
+        && isValidId(data.id)
+        && isStringBounded(data.code, 2, 40)
+        && data.campusScope in ['pip', 'usm', 'semua']
+        && isStringBounded(data.title, 2, 220)
+        && isStringBounded(data.level, 2, 120)
+        && isStringBounded(data.totalDuration, 2, 60)
+        && isStringBounded(data.instructorNote, 2, 4000)
+        && isStringBounded(data.description, 2, 6000)
+        && isStringBounded(data.coverImage, 1, 500)
+        && isStringBounded(data.coverAlt, 2, 260)
+        && isMapList(data.lessons, 40)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidContactInquiry(data, inquiryId) {
+      return data.keys().hasAll([
+          'id', 'name', 'email', 'organization', 'collaborationType',
+          'message', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'email', 'organization', 'collaborationType',
+          'message', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && data.id == inquiryId
+        && isValidId(data.id)
+        && isStringBounded(data.name, 2, 120)
+        && isValidEmail(data.email)
+        && isStringBounded(data.organization, 0, 160)
+        && isStringBounded(data.collaborationType, 2, 120)
+        && isStringBounded(data.message, 15, 3000)
+        && data.status in ['baru', 'dibalas', 'selesai']
+        && isStringBounded(data.adminNote, 0, 3000)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminWhitelist(data, emailKey) {
+      return data.keys().hasAll(['email', 'label', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'label', 'addedBy', 'createdAt'])
+        && isValidEmail(emailKey)
+        && emailKey == emailKey.lower()
+        && data.email == emailKey
+        && isStringBounded(data.label, 1, 120)
+        && isValidEmail(data.addedBy)
+        && data.createdAt == request.time;
+    }
+
+    function isValidBootstrapMeta(data) {
+      return data.keys().hasAll(['initialized', 'seededAt', 'seededBy', 'totalDocs'])
+        && data.keys().hasOnly(['initialized', 'seededAt', 'seededBy', 'totalDocs'])
+        && data.initialized is bool
+        && data.seededAt == request.time
+        && isValidEmail(data.seededBy)
+        && data.totalDocs is number && data.totalDocs >= 0 && data.totalDocs <= 500;
+    }
+
+    function isValidPortalCampus(data, campusId) {
+      return data.keys().hasAll([
+          'id', 'slug', 'name', 'shortName', 'subtitle', 'heroTitle',
+          'heroDescription', 'participantLabel', 'identityLabel',
+          'identityHint', 'taskItems', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'slug', 'name', 'shortName', 'subtitle', 'heroTitle',
+          'heroDescription', 'participantLabel', 'identityLabel',
+          'identityHint', 'taskItems', 'sortOrder', 'updatedAt'
+        ])
+        && data.id == campusId
+        && data.slug == campusId
+        && isValidSlug(data.id)
+        && isStringBounded(data.name, 2, 120)
+        && isStringBounded(data.shortName, 2, 60)
+        && isStringBounded(data.subtitle, 2, 220)
+        && isStringBounded(data.heroTitle, 2, 200)
+        && isStringBounded(data.heroDescription, 2, 3000)
+        && isStringBounded(data.participantLabel, 2, 60)
+        && isStringBounded(data.identityLabel, 2, 40)
+        && isStringBounded(data.identityHint, 2, 120)
+        && isMapList(data.taskItems, 12)
+        && data.taskItems.size() >= 1
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPortalClass(data, classId) {
+      return data.keys().hasAll(['id', 'campusId', 'name', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'campusId', 'name', 'sortOrder', 'updatedAt'])
+        && data.id == classId
+        && isValidId(data.id)
+        && isValidSlug(data.campusId)
+        && isStringBounded(data.name, 1, 60)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPortalParticipant(data, participantId) {
+      return data.keys().hasAll(['id', 'campusId', 'fullName', 'classId', 'className', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'campusId', 'fullName', 'classId', 'className', 'createdAt', 'updatedAt'])
+        && data.id == participantId
+        && isValidId(data.id)
+        && isValidSlug(data.campusId)
+        && isStringBounded(data.fullName, 3, 140)
+        && isValidId(data.classId)
+        && isStringBounded(data.className, 1, 60)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPortalParticipantNit(data, verifId) {
+      return data.keys().hasAll(['id', 'participantId', 'createdAt'])
+        && data.keys().hasOnly(['id', 'participantId', 'createdAt'])
+        && data.id == verifId
+        && isValidId(data.id)
+        && isValidId(data.participantId)
+        && data.id.matches('^' + data.participantId + '__[a-f0-9]{16,64}$')
+        && data.createdAt == request.time;
+    }
+
+    function isValidPortalSubmission(data, submissionId) {
+      return data.keys().hasAll([
+          'id', 'campusId', 'participantId', 'fullName', 'classId', 'className',
+          'studentUrls', 'adminReviews', 'filledCount', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'campusId', 'participantId', 'fullName', 'classId', 'className',
+          'studentUrls', 'adminReviews', 'filledCount', 'updatedAt'
+        ])
+        && data.id == submissionId
+        && data.participantId == submissionId
+        && isValidId(data.id)
+        && isValidSlug(data.campusId)
+        && isStringBounded(data.fullName, 3, 140)
+        && isValidId(data.classId)
+        && isStringBounded(data.className, 1, 60)
+        && data.studentUrls is map && data.studentUrls.size() <= 16
+        && data.adminReviews is map && data.adminReviews.size() <= 16
+        && data.filledCount is number && data.filledCount >= 0 && data.filledCount <= 16
+        && data.updatedAt == request.time;
+    }
+
+    // Connection diagnostic healthcheck document (no sensitive data)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Public CMS collections (intentional public read; admin-only writes)
+    match /site_content/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create: if isAdmin() && docId == 'profile' && isValidSiteProfile(incoming());
+      allow update: if isAdmin() && docId == 'profile' && isValidSiteProfile(incoming());
+      allow delete: if false;
+    }
+
+    match /teaching_activities/{activityId} {
+      allow get: if isValidId(activityId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(activityId) && isValidTeachingActivity(incoming(), activityId);
+      allow update: if isAdmin() && isValidId(activityId) && isValidTeachingActivity(incoming(), activityId)
+        && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(activityId);
+    }
+
+    match /portfolio_projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(projectId) && isValidPortfolioProject(incoming(), projectId);
+      allow update: if isAdmin() && isValidId(projectId) && isValidPortfolioProject(incoming(), projectId)
+        && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    match /curriculum_pillars/{pillarId} {
+      allow get: if isValidId(pillarId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(pillarId) && isValidCurriculumPillar(incoming(), pillarId);
+      allow update: if isAdmin() && isValidId(pillarId) && isValidCurriculumPillar(incoming(), pillarId)
+        && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(pillarId);
+    }
+
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(testimonialId) && isValidTestimonial(incoming(), testimonialId);
+      allow update: if isAdmin() && isValidId(testimonialId) && isValidTestimonial(incoming(), testimonialId)
+        && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(testimonialId);
+    }
+
+    match /lms_courses/{courseId} {
+      allow get: if isValidId(courseId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(courseId) && isValidLMSCourse(incoming(), courseId);
+      allow update: if isAdmin() && isValidId(courseId) && isValidLMSCourse(incoming(), courseId)
+        && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(courseId);
+    }
+
+    // PII-sensitive Contact Inquiries: public create (strictly validated), admin-only read/update/delete
+    match /contact_inquiries/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidContactInquiry(incoming(), inquiryId)
+        && incoming().status == 'baru'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(inquiryId)
+        && isValidContactInquiry(incoming(), inquiryId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // Admin whitelist: admin-only read/write; primary owner email cannot be removed via client
+    match /admin_whitelist/{emailKey} {
+      allow get: if isAdmin() && isValidEmail(emailKey);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidAdminWhitelist(incoming(), emailKey);
+      allow update: if isAdmin()
+        && isValidAdminWhitelist(incoming(), emailKey)
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label']);
+      allow delete: if isAdmin() && emailKey != 'syswebcosmg@gmail.com';
+    }
+
+    // One-time bootstrap sentinels (admin-only)
+    match /system_meta/{docId} {
+      allow get: if isAdmin() && docId in ['bootstrap', 'portal_bootstrap', 'portal_campus_v2'];
+      allow list: if false;
+      allow create: if isAdmin() && docId in ['bootstrap', 'portal_bootstrap', 'portal_campus_v2'] && isValidBootstrapMeta(incoming());
+      allow update: if isAdmin() && docId in ['bootstrap', 'portal_bootstrap', 'portal_campus_v2'] && isValidBootstrapMeta(incoming());
+      allow delete: if false;
+    }
+
+    // Campus configurations (public read for dynamic labels & tasks, admin write)
+    match /portal_campuses/{campusId} {
+      allow get: if isValidSlug(campusId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidSlug(campusId) && isValidPortalCampus(incoming(), campusId);
+      allow update: if isAdmin() && isValidSlug(campusId) && isValidPortalCampus(incoming(), campusId)
+        && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidSlug(campusId) && !(campusId in ['pip', 'usm']);
+    }
+
+    // Portal Classes: campus-isolated (public read, admin write)
+    match /portal_classes/{classId} {
+      allow get: if isValidId(classId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(classId) && isValidPortalClass(incoming(), classId);
+      allow update: if isAdmin() && isValidId(classId) && isValidPortalClass(incoming(), classId)
+        && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(classId);
+    }
+
+    // Portal Participants: campus-isolated public roster (no NIT/NIM/PII; self-registration checks class & campus match)
+    match /portal_participants/{participantId} {
+      allow get: if isValidId(participantId);
+      allow list: if true;
+      allow create: if isValidId(participantId)
+        && isValidPortalParticipant(incoming(), participantId)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/portal_classes/$(incoming().classId))
+        && get(/databases/$(database)/documents/portal_classes/$(incoming().classId)).data.campusId == incoming().campusId;
+      allow update: if isAdmin()
+        && isValidId(participantId)
+        && isValidPortalParticipant(incoming(), participantId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(participantId);
+    }
+
+    // Portal NIT/NIM verification hash docs (non-listable)
+    match /portal_participant_nits/{verifId} {
+      allow get: if isValidId(verifId);
+      allow list: if false;
+      allow create: if isValidId(verifId)
+        && isValidPortalParticipantNit(incoming(), verifId)
+        && (
+          isAdmin()
+          || (
+            !exists(/databases/$(database)/documents/portal_participants/$(incoming().participantId))
+            && existsAfter(/databases/$(database)/documents/portal_participants/$(incoming().participantId))
+          )
+        );
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(verifId);
+    }
+
+    // Portal Submissions: public studentUrls writes ONLY + Admin-only adminReviews grading
+    match /portal_submissions/{participantId} {
+      allow get: if isValidId(participantId);
+      allow list: if true;
+      allow create: if isValidId(participantId)
+        && isValidPortalSubmission(incoming(), participantId)
+        && (
+          isAdmin()
+          || (
+            incoming().filledCount == 0
+            && incoming().studentUrls.size() == 0
+            && incoming().adminReviews.size() == 0
+            && existsAfter(/databases/$(database)/documents/portal_participants/$(participantId))
+            && getAfter(/databases/$(database)/documents/portal_participants/$(participantId)).data.campusId == incoming().campusId
+          )
+        );
+      allow update: if isValidId(participantId)
+        && isValidPortalSubmission(incoming(), participantId)
+        && incoming().id == existing().id
+        && incoming().participantId == existing().participantId
+        && (
+          isAdmin()
+          || (
+            incoming().campusId == existing().campusId
+            && incoming().diff(existing()).affectedKeys().hasOnly(['studentUrls', 'filledCount', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(participantId);
+    }
+  }
+}

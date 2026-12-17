@@ -1,0 +1,449 @@
+{
+  "entities": {
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Profil pendidik, riwayat mengajar, riwayat pendidikan, dan metrik capaian pada halaman publik.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "shortName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 220 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "heroKicker": { "type": "string", "minLength": 2, "maxLength": 220 },
+        "heroTitle": { "type": "string", "minLength": 2, "maxLength": 260 },
+        "heroDescription": { "type": "string", "minLength": 2, "maxLength": 4000 },
+        "portraitUrl": { "type": "string", "minLength": 1, "maxLength": 250000 },
+        "portraitAlt": { "type": "string", "minLength": 2, "maxLength": 260 },
+        "aboutParagraphs": { "type": "array", "description": "Paragraf narasi bagian Tentang." },
+        "teachingHistory": { "type": "array", "description": "Daftar riwayat mengajar." },
+        "educationHistory": { "type": "array", "description": "Daftar riwayat pendidikan." },
+        "metrics": { "type": "array", "description": "Daftar 4 metrik capaian mengajar." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "shortName",
+        "role",
+        "city",
+        "heroKicker",
+        "heroTitle",
+        "heroDescription",
+        "portraitUrl",
+        "portraitAlt",
+        "aboutParagraphs",
+        "teachingHistory",
+        "educationHistory",
+        "metrics",
+        "updatedAt"
+      ]
+    },
+    "TeachingActivity": {
+      "title": "TeachingActivity",
+      "description": "Dokumentasi aktivitas mengajar, pelatihan SIPKOL, bootcamp, lokakarya, dan mentoring.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 220 },
+        "category": {
+          "type": "string",
+          "enum": ["Perkuliahan", "Pelatihan Khusus", "Bootcamp", "Lokakarya", "Mentoring"]
+        },
+        "partner": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "date": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "participants": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 6000 },
+        "outcomes": { "type": "array" },
+        "syllabusHighlights": { "type": "array" },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "imageAlt": { "type": "string", "minLength": 2, "maxLength": 260 },
+        "featured": { "type": "boolean" },
+        "linkedCourseId": { "type": "string", "maxLength": 128 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "category",
+        "partner",
+        "date",
+        "location",
+        "participants",
+        "summary",
+        "outcomes",
+        "syllabusHighlights",
+        "imageUrl",
+        "imageAlt",
+        "featured",
+        "linkedCourseId",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Portofolio implementasi sistem aplikasi dan rekayasa perangkat lunak.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 220 },
+        "client": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "sector": {
+          "type": "string",
+          "enum": [
+            "ERP, HRM & Pendidikan",
+            "Konstruksi & Properti",
+            "Publikasi & Hospitality",
+            "Retail & PoS"
+          ]
+        },
+        "year": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 6000 },
+        "techStack": { "type": "array" },
+        "keyFeatures": { "type": "array" },
+        "impactMetrics": { "type": "array" },
+        "visualVariant": {
+          "type": "string",
+          "enum": ["hrm", "erp", "construction", "property", "hotel", "journal", "pos"]
+        },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "client",
+        "sector",
+        "year",
+        "role",
+        "summary",
+        "techStack",
+        "keyFeatures",
+        "impactMetrics",
+        "visualVariant",
+        "featured",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "CurriculumPillar": {
+      "title": "CurriculumPillar",
+      "description": "Pilar utama kurikulum keilmuan di halaman publik.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "number": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "subtitle": { "type": "string", "minLength": 2, "maxLength": 320 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 6000 },
+        "topics": { "type": "array" },
+        "linkedCourseId": { "type": "string", "maxLength": 128 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "number",
+        "title",
+        "subtitle",
+        "description",
+        "topics",
+        "linkedCourseId",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Testimoni peserta pelatihan, mahasiswa, dan mitra industri.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quote": { "type": "string", "minLength": 5, "maxLength": 4000 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "authorRole": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "organization": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "outcomeMetric": { "type": "string", "minLength": 2, "maxLength": 220 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "quote",
+        "authorName",
+        "authorRole",
+        "organization",
+        "outcomeMetric",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "LMSCourse": {
+      "title": "LMSCourse",
+      "description": "Jalur kursus LMS beserta modul pelajaran, cakupan kampus, cuplikan kode, studi kasus, dan kuis.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "campusScope": { "type": "string", "enum": ["pip", "usm", "semua"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 220 },
+        "level": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "totalDuration": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "instructorNote": { "type": "string", "minLength": 2, "maxLength": 4000 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 6000 },
+        "coverImage": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "coverAlt": { "type": "string", "minLength": 2, "maxLength": 260 },
+        "lessons": { "type": "array" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "code",
+        "campusScope",
+        "title",
+        "level",
+        "totalDuration",
+        "instructorNote",
+        "description",
+        "coverImage",
+        "coverAlt",
+        "lessons",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Pesan undangan mengajar atau kolaborasi dari pengunjung melalui formulir kontak.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "organization": { "type": "string", "maxLength": 160 },
+        "collaborationType": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 15, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["baru", "dibalas", "selesai"] },
+        "adminNote": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "organization",
+        "collaborationType",
+        "message",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminWhitelist": {
+      "title": "AdminWhitelist",
+      "description": "Daftar email Google tambahan yang diizinkan mengelola Admin Panel.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$"
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "addedBy": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "label", "addedBy", "createdAt"]
+    },
+    "SystemBootstrapMeta": {
+      "title": "SystemBootstrapMeta",
+      "description": "Penanda satu kali bahwa database awal Firestore telah dibuat dan diisi oleh Admin.",
+      "type": "object",
+      "properties": {
+        "initialized": { "type": "boolean" },
+        "seededAt": { "type": "string", "format": "date-time" },
+        "seededBy": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "totalDocs": { "type": "number" }
+      },
+      "required": ["initialized", "seededAt", "seededBy", "totalDocs"]
+    },
+    "PortalCampus": {
+      "title": "PortalCampus",
+      "description": "Konfigurasi kampus (PIP Semarang dan USM), label identitas (NIT/NIM), dan daftar tugas URL yang dapat diatur Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "shortName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "subtitle": { "type": "string", "minLength": 2, "maxLength": 220 },
+        "heroTitle": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "heroDescription": { "type": "string", "minLength": 2, "maxLength": 3000 },
+        "participantLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "identityLabel": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "identityHint": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "taskItems": { "type": "array" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "shortName",
+        "subtitle",
+        "heroTitle",
+        "heroDescription",
+        "participantLabel",
+        "identityLabel",
+        "identityHint",
+        "taskItems",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "PortalClass": {
+      "title": "PortalClass",
+      "description": "Daftar kelas yang terikat pada masing-masing kampus (PIP Semarang atau USM).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "campusId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "campusId", "name", "sortOrder", "updatedAt"]
+    },
+    "PortalParticipant": {
+      "title": "PortalParticipant",
+      "description": "Daftar nama peserta/taruna publik per kampus (tanpa NIT/NIM) untuk dropdown Form Submit dan Data Tabel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "campusId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "className": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "campusId", "fullName", "classId", "className", "createdAt", "updatedAt"]
+    },
+    "PortalParticipantNit": {
+      "title": "PortalParticipantNit",
+      "description": "Dokumen verifikasi hash NIT/NIM terpisah (non-listable) untuk autentikasi ringan peserta.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "participantId", "createdAt"]
+    },
+    "PortalSubmission": {
+      "title": "PortalSubmission",
+      "description": "Rekap pengumpulan URL tugas dinamis per kampus (studentUrls terpisah dari adminReviews).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "campusId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "participantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "className": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "studentUrls": { "type": "object" },
+        "adminReviews": { "type": "object" },
+        "filledCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "campusId",
+        "participantId",
+        "fullName",
+        "classId",
+        "className",
+        "studentUrls",
+        "adminReviews",
+        "filledCount",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Profil dan konfigurasi konten utama halaman publik."
+    },
+    "/teaching_activities/{activityId}": {
+      "schema": { "$ref": "#/entities/TeachingActivity" },
+      "description": "Koleksi aktivitas mengajar dan pelatihan."
+    },
+    "/portfolio_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Koleksi portofolio proyek."
+    },
+    "/curriculum_pillars/{pillarId}": {
+      "schema": { "$ref": "#/entities/CurriculumPillar" },
+      "description": "Koleksi pilar kurikulum."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Koleksi testimoni peserta dan mitra."
+    },
+    "/lms_courses/{courseId}": {
+      "schema": { "$ref": "#/entities/LMSCourse" },
+      "description": "Koleksi kursus dan modul pelajaran LMS per kampus."
+    },
+    "/contact_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Kotak masuk pesan undangan mengajar (write publik tervalidasi, read/update/delete khusus admin)."
+    },
+    "/admin_whitelist/{emailKey}": {
+      "schema": { "$ref": "#/entities/AdminWhitelist" },
+      "description": "Daftar whitelist email admin terverifikasi."
+    },
+    "/system_meta/{docId}": {
+      "schema": { "$ref": "#/entities/SystemBootstrapMeta" },
+      "description": "Penanda status inisialisasi database awal (khusus Admin)."
+    },
+    "/portal_campuses/{campusId}": {
+      "schema": { "$ref": "#/entities/PortalCampus" },
+      "description": "Konfigurasi kampus (PIP Semarang dan USM), label identitas (NIT/NIM), dan daftar tugas URL per kampus."
+    },
+    "/portal_classes/{classId}": {
+      "schema": { "$ref": "#/entities/PortalClass" },
+      "description": "Daftar kelas terisolasi per kampus untuk Portal Tugas."
+    },
+    "/portal_participants/{participantId}": {
+      "schema": { "$ref": "#/entities/PortalParticipant" },
+      "description": "Daftar peserta/taruna publik per kampus (tanpa NIT/NIM) untuk dropdown dan registrasi."
+    },
+    "/portal_participant_nits/{verifId}": {
+      "schema": { "$ref": "#/entities/PortalParticipantNit" },
+      "description": "Verifikasi hash NIT/NIM terpisah (non-listable)."
+    },
+    "/portal_submissions/{participantId}": {
+      "schema": { "$ref": "#/entities/PortalSubmission" },
+      "description": "Data pengumpulan URL tugas dinamis per kampus dengan pemisahan studentUrls dan adminReviews."
+    }
+  }
+}

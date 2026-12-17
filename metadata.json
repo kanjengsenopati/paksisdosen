@@ -1,0 +1,6 @@
+{
+  "name": "Raka Pratama — Personal Branding & Portal LMS",
+  "description": "Landing page personal branding, dokumentasi aktivitas mengajar teknologi dan desain digital, serta portal LMS interaktif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
